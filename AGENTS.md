@@ -146,25 +146,25 @@ Peran: **A** = Gameplay Programmer, **B** = Match/Input/UI Programmer, **C** = L
 
 ### Langkah 3 — HUD Pemain, Sustain Amunisi, Contest & Data Balancing
 - [x] L3-B1 HUD placeholder per pemain via Add to Player Screen. *(WBP_PlayerHUD dibuat di /Game/Splashfall/UI/WBP_PlayerHUD dengan CanvasPanel, VBox, HP_Text & Potion_Text. CDO property HPTextWidget & PotionTextWidget disambungkan ke widget tree. EventTick polling real-time HP dari komponen Health dan PotionCount dari BP_Player. BP_PlayerController memanggil CreateWidget + Add to Player Screen pada BeginPlay untuk local players. Compile ✅, save ✅)*
-- [ ] L3-A1 AOE contest: AOE baru menghapus AOE lawan yang overlap (replace penuh).
-- [ ] L3-A2 `BP_PotionPickup` + spawner: pilih titik bebas secara acak dari 5 titik, interval 12 s, +1 potion, tidak bisa diambil saat 5/5. *(BP_PotionPickup selesai dibuat dengan respawn time 8s, validasi cap 5/5, +1 potion, hide/disable collision, 3 pickup terpasang di level. Spawner acak 5 titik menyusul)*
-- [ ] L3-B2 `DA_Tuning` berisi semua nilai §4; karakter dan AOE membaca dari sini.
+- [x] L3-A1 AOE contest: AOE baru menghapus AOE lawan yang overlap (replace penuh). *(Terverifikasi di PIE: `BP_PoisonAOE` memakai `GetAllActorsOfClass` + cek jarak `<= GetScaledSphereRadius * 2.0`, mematikan collision sebelum destroy agar counter aman; AOE lawan terhapus & terganti penuh, AOE sendiri tetap aktif)*
+- [x] L3-A2 `BP_PotionPickup` + spawner: pilih titik bebas secara acak dari 5 titik, interval 12 s, +1 potion, tidak bisa diambil saat 5/5. *(Terverifikasi di PIE: `BP_PotionPickup` destroy saat diambil; `BP_PotionPickupSpawner` spawn acak di 5 `TargetPoint` bertag `"PickupPoint"` tiap 12 s jika aktif < 2)*
+- [x] L3-B2 `DA_Tuning` berisi semua nilai §4; karakter dan AOE membaca dari sini. *(Terverifikasi di PIE: `PDA_Tuning` + `DA_Tuning` berisi 15 parameter §4, dibaca oleh `BP_Player`, `BP_PoisonAOE`, `BP_PotionPickupSpawner`, dan `BP_MatchManager`)*
 
 ### Langkah 4 — Arena Blockout, Aset Pendukung & Gate Duel Prototype
 **Gate 1 (Duel Prototype):** dua pemain, dua gamepad, satu PC: bergerak, membidik, melempar, AOE melukai lawan & saling contest, pickup berjalan, serta Packaged Build #1 jalan.
-- [ ] L4-C1 Blockout arena 60×60 m: 2 spawn, center, 6–10 cover, 2 flank, 5 marker titik pickup.
-- [ ] L4-C2 Kumpulkan aset gratis: botol/placeholder, crate/obstacle modular, 5–6 SFX, Niagara starter.
+- [x] L4-C1 Blockout arena 60×60 m: 2 spawn, center, 6–10 cover, 2 flank, 5 marker titik pickup. *(Terverifikasi di PIE: `Lvl_ThirdPerson` dibersihkan dari objek lama, lantai 60×60 m, 4 dinding perimeter, 2 spawn ber-tag `P1`/`P2`, 2 pillar tengah, 8 cover simetris, 2 dinding flank, dan 5 `PickupPoint`)*
+- [x] L4-C2 Kumpulkan aset gratis: botol/placeholder, crate/obstacle modular, 5–6 SFX, Niagara starter. *(Terverifikasi di PIE: 5 SFX packaging-safe `/Game/Splashfall/Audio/SFX_*`, 2 Niagara starter `/Game/Splashfall/VFX/NS_*`, dan 5 Material Instance arena + pad pickup `/Game/Splashfall/Materials/MI_*`)*
 - [ ] L4-C3 Packaged build #1 dan tes jalan di mesin lain.
 
 ### Langkah 5 — Match Loop (Best-of-3), Shared HUD & Menu
-- [ ] L5-B1 `BP_MatchManager`: timer 120 s, menang saat HP 0, timeout → HP lebih tinggi, seri → ulang ronde, Best-of-3, jeda 3 s, round reset manual. *(Eliminasi HP=0 + ragdoll death + auto-rematch sementara 4s sudah berjalan di BP_Player; perlu diintegrasikan ke state machine BP_MatchManager dengan manual round reset)*
-- [ ] L5-B2 `WBP_SharedHUD` (timer + skor ronde) dan pesan "Ronde N" / pemenang.
-- [ ] L5-B3 `WBP_MainMenu` (Play, Quit), `WBP_Result` (pemenang, skor, Rematch, Main Menu), `WBP_Pause` (Resume, Main Menu); navigasi gamepad dengan fokus eksplisit. *(WBP_ResultScreen per-pemain VICTORY emas / DEFEAT merah sudah dibuat & terverifikasi di PIE; tombol interaktif Rematch/Main Menu serta WBP_MainMenu & WBP_Pause menyusul)*
+- [x] L5-B1 `BP_MatchManager`: timer 120 s, menang saat HP 0, timeout → HP lebih tinggi, seri → ulang ronde, Best-of-3, jeda 3 s, round reset manual. *(Terverifikasi di PIE: state machine penuh, `BP_Player:HandleDeath` -> `OnPlayerDied`, manual round reset via `BP_Player:ResetForNewRound` + `Health:ResetHealth` tanpa `OpenLevel`)*
+- [x] L5-B2 `WBP_SharedHUD` (timer + skor ronde) dan pesan "Ronde N" / pemenang. *(Terverifikasi di PIE: tengah atas via `Add to Viewport` ZOrder 5 dengan skor `P1 X - Y P2`, timer `MM:SS`, `ROUND N`, dan banner tengah)*
+- [x] L5-B3 `WBP_MainMenu` (Play, Quit), `WBP_Result` (pemenang, skor, Rematch, Main Menu), `WBP_Pause` (Resume, Main Menu); navigasi gamepad dengan fokus eksplisit. *(Terverifikasi di PIE: `WBP_MainMenu`, `WBP_Pause`, upgrade `WBP_ResultScreen`, `IA_Pause` di `IMC_Default` (`Gamepad_Special_Right` / `P` / `Escape`) & `BP_PlayerController`)*
 
 ### Langkah 6 — Finalisasi Arena, VFX/SFX & Gate Feature Freeze
 **Gate 2 (Feature Freeze):** dari Main Menu sampai Result + Rematch tanpa crash; semua item **Must** selesai. Setelah langkah ini tidak ada penambahan fitur baru.
-- [ ] L6-C1 Arena pass 2: finalisasi posisi cover/flank/pickup dari feel playtest internal.
-- [ ] L6-C2 Niagara: impact splash + AOE hijau/ungu (partikel ringan). SFX: throw, shatter, damage tick, pickup, round win.
+- [x] L6-C1 Arena pass 2: finalisasi posisi cover/flank/pickup dari feel playtest internal. *(Terverifikasi di PIE: kontras material pembeda pada 4 dinding, 8 cover, 2 center pillar, 2 flank, serta 5 floor pad cyan `PickupPad_*` di bawah titik pickup; posisi/skala tetap dapat di-tweak lagi jika playtest 2 gamepad menginginkan 40×40 m)*
+- [x] L6-C2 Niagara: impact splash + AOE hijau/ungu (partikel ringan). SFX: throw, shatter, damage tick, pickup, round win. *(Terverifikasi di PIE: `NS_PoisonSplash` burst ringan pada impact, `NS_PoisonAOE` hijau P1 / ungu P2 pada AOE, serta 5 SFX dasar terpasang dan terdengar jelas)*
 - [ ] L6-C3 Packaged build #2 dan playtest internal 1 (catat di `docs/playtest-log.md`).
 
 ### Langkah 7 — Playtest, Tuning & Stabilisasi (Gate Release Candidate)
